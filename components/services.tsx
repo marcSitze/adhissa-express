@@ -1,7 +1,14 @@
+'use client'
+
 import { Services1, Services2, Services3, Services4 } from "@/app/assets"
 import { Card } from "@/components/ui/card"
 import { CheckCircle2, FileText, BookOpen, Briefcase } from "lucide-react"
 import Image from "next/image"
+import { useRef, useEffect } from "react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger"
+
+gsap.registerPlugin(ScrollTrigger)
 
 const services = [
   {
@@ -35,8 +42,62 @@ const services = [
 ]
 
 export default function Services() {
+  const sectionRef = useRef<any>(null)
+  const cardsRef = useRef<any>(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header animation
+      gsap.from(sectionRef.current?.querySelector('h2'), {
+        opacity: 0,
+        y: 30,
+        duration: 0.8,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top center",
+        },
+      })
+
+      gsap.from(sectionRef.current?.querySelector('p'), {
+        opacity: 0,
+        y: 30,
+        duration: 0.8,
+        delay: 0.2,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top center",
+        },
+      })
+
+      // Cards animation
+      gsap.from(cardsRef.current?.children || [], {
+        // opacity: 0,
+        y: 50,
+        duration: 0.6,
+        stagger: 0.15,
+        scrollTrigger: {
+          trigger: cardsRef.current,
+          start: "top center",
+        },
+      })
+
+      // Hover animation on cards
+      const cards = cardsRef.current?.querySelectorAll('[data-service-card]')
+      cards?.forEach((card: any) => {
+        card.addEventListener('mouseenter', () => {
+          gsap.to(card, { duration: 0.3, y: -10, ease: 'power2.out' })
+        })
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { duration: 0.3, y: 0, ease: 'power2.out' })
+        })
+      })
+    }, sectionRef)
+
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <section id="services" className="py-16 md:py-24 bg-background">
+    <section ref={sectionRef} id="services" className="py-16 md:py-24 bg-background">
       <div className="container mx-auto max-w-7xl px-4 md:px-6">
         <div className="mb-12 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Our Services</h2>
@@ -45,12 +106,13 @@ export default function Services() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {services.map((service) => {
             const Icon = service.icon
             return (
               <Card
                 key={service.title}
+                data-service-card
                 className="overflow-hidden border-border hover:shadow-xl transition-all duration-300 flex flex-col"
               >
                 <div className="relative h-40 w-full">

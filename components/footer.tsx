@@ -1,13 +1,73 @@
+'use client'
+
 import Link from "next/link"
 import { Mail, Phone, MapPin } from "lucide-react"
 import Image from "next/image"
 import { LogoBg } from "@/app/assets"
+import { useRef, useEffect } from "react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger"
+
+gsap.registerPlugin(ScrollTrigger)
 
 export default function Footer() {
+  const footerRef = useRef<any>(null)
+  const columnsRef = useRef<any>(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Animate footer columns
+      gsap.from(columnsRef.current?.children || [], {
+        opacity: 0,
+        y: 30,
+        duration: 0.6,
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: "top center+=100",
+        },
+      })
+
+      // Animate footer links on hover
+      const links = footerRef.current?.querySelectorAll('a')
+      links?.forEach((link: any) => {
+        link.addEventListener('mouseenter', () => {
+          gsap.to(link, {
+            duration: 0.2,
+            color: '#ffffff',
+            ease: 'power2.out',
+          })
+        })
+        link.addEventListener('mouseleave', () => {
+          gsap.to(link, {
+            duration: 0.2,
+            color: 'currentColor',
+            ease: 'power2.out',
+          })
+        })
+      })
+
+      // Animate bottom divider
+      gsap.from(footerRef.current?.querySelector('[class*="border-t"]'), {
+        opacity: 0,
+        scaleX: 0,
+        duration: 0.8,
+        delay: 0.4,
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: "top center+=100",
+        },
+        transformOrigin: "left",
+      })
+    }, footerRef)
+
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <footer className="bg-foreground text-primary-foreground">
+    <footer ref={footerRef} className="bg-foreground text-primary-foreground">
       <div className="container mx-auto max-w-7xl px-4 md:px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div ref={columnsRef} className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2 mb-4">
